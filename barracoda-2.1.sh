@@ -79,7 +79,8 @@ help() {
 	echo "					- Intermediate directory in which intermediate file is stored"
 	echo " 					- Output directory in which user (web) output is stored"
 	echo "  -o   Optional path that output directory is copied to (e.g. path to web server)"
-   echo "  -c   Sum counts for duplicated sampes. Can be TRUE or FALSE (Default:FALSE)"
+   echo "  -c   A-keys with the same sample name: TRUE = sum their read counts into one sample,"
+   echo "       FALSE = analyse them as replicates (Default:TRUE). 'input' a-keys are always replicates."
    echo "  -V   edgeR version: 'stable' or 'latest' (Default:stable). Selects the R+edgeR"
    echo "       environment; 'stable' reproduces historical results, 'latest' uses newer edgeR."
 	echo "  -n   Input is Nanopore data (Default:Off)"
@@ -94,7 +95,7 @@ help() {
 # Define variables based on arguments
 [ $# -eq 0 ] && help
 # Add ":" after characters that needs arguments (not k and h)
-sum_of_counts="FALSE" # Used when dealing with duplicated sampes
+sum_of_counts="TRUE" # a-keys sharing a sample name: TRUE = sum counts (default), FALSE = replicates
 is_nanopore=0 # Used when input is from Nanopore
 edger_version="stable" # edgeR environment to run: stable (default) or latest
 
@@ -125,6 +126,14 @@ while getopts "f:m:a:A:B:C:D:E:F:G:H:p:s:o:c:V:wnkh" arg; do
     h) help; exit 0 ;;
   esac
 done
+
+# -c must be TRUE or FALSE (any case); anything else is a typo, not a silent FALSE.
+sum_of_counts=$(printf '%s' "$sum_of_counts" | tr '[:lower:]' '[:upper:]')
+case "$sum_of_counts" in
+	TRUE|FALSE) ;;
+	*) echo "[ERROR] -c must be TRUE (sum a-keys with the same sample name) or FALSE (treat them as replicates), not '$sum_of_counts'." >&2
+	   exit 1 ;;
+esac
 
 #####################################################################
 # Select the R interpreter for the requested edgeR version (-V).

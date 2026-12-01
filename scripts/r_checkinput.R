@@ -14,8 +14,8 @@ sample_map    <- cArgs[1]
 sample_map_out    <- cArgs[2]
 annotations <- cArgs[3]
 
-# -c / sum_of_counts: when set, the same sample name may be intentionally
-# assigned to several a-keys so their counts get summed in summarize-barcodes.R.
+# -c / sum_of_counts (default TRUE in barracoda-2.1.sh): a-keys sharing a sample name
+# get their counts summed in summarize-barcodes.R; with -c FALSE they are replicates.
 sum_of_counts <- isTRUE(toupper(as.character(cArgs[4])) == "TRUE")
 
 
@@ -36,13 +36,13 @@ exp_map <- lapply(split(sid, sid$experiment), function(x) setNames(x[,2], x[,1])
 
 # Check the sample id table within each experiment. A literally repeated a-key is always a data
 # error and stops the run (below).
-# Duplicated sample names are allowed: they are replicates (the web form asks users to use
-# identical names for replicates). With -c TRUE their counts are summed into one sample instead.
+# Duplicated sample names are allowed: by default (-c TRUE) their read counts are summed into
+# one sample; with -c FALSE they are analysed as replicates.
 d <- sid[sid$sample != "input", c("sample", "experiment")]
 dup_samples <- unique(d$sample[duplicated(d)])
 if (length(dup_samples) > 0) {
   message("NOTE: these sample names occur on more than one a-key and are treated as ",
-          if (sum_of_counts) "one sample (counts summed, -c TRUE)" else "replicates",
+          if (sum_of_counts) "one sample (read counts summed; use -c FALSE to analyse them as replicates)" else "replicates (-c FALSE)",
           ": ", paste(dup_samples, collapse = ", "))
 }
 any.duplications(sid, type='akey', file=sample_map_out)

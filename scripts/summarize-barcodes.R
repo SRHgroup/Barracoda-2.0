@@ -272,8 +272,9 @@ for (i in names(exp_map)) {
   	## read counts into a single representative column. The "input" sample is left
   	## as separate replicates (see sumDuplicateSamples) so experiments without an
   	## intentional duplicate reproduce the standard analysis exactly.
-  	if (sum_of_counts) {
-  	  message("sum_of_counts == TRUE: summing read counts for duplicated samples")
+  	dup_names <- setdiff(unique(my_samples[duplicated(my_samples)]), "input")
+  	if (sum_of_counts && length(dup_names) > 0) {
+  	  message("sum_of_counts == TRUE: summing read counts for duplicated samples: ", paste(dup_names, collapse = ", "))
   	  collapsed  <- sumDuplicateSamples(mat, matUniq, my_samples)
   	  mat        <- collapsed$mat
   	  matUniq    <- collapsed$matUniq
